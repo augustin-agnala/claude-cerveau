@@ -1,0 +1,20 @@
+# Machine B. Unité utilisateur : ~/.config/systemd/user/
+# Monte le coffre de A par sshfs à travers le tunnel inverse ("cerveau" = hôte de ~/.ssh/config,
+# voir ssh_config.exemple). Pas d'option `reconnect` : avec elle, une requête attend indéfiniment
+# pendant une coupure (voir le README, section « Ce qui a cassé »). Le service redémarre seul.
+[Unit]
+Description=Cerveau : montage sshfs du coffre de la machine A
+
+[Service]
+Type=simple
+ExecStartPre=%h/.local/bin/cerveau-avant-montage
+ExecStart=/usr/bin/sshfs -f cerveau:Cerveau %h/Cerveau \
+  -o idmap=user,ServerAliveInterval=15,ServerAliveCountMax=3 \
+  -o dir_cache=yes,dcache_timeout=5,attr_timeout=2,entry_timeout=2
+ExecStartPost=%h/.local/bin/cerveau-apres-montage
+ExecStop=/bin/fusermount3 -uz %h/Cerveau
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=default.target

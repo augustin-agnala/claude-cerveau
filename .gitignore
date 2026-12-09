@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.cache/
+# un vrai coffre ne doit jamais atterrir ici
+Cerveau/
+.brut/

@@ -1,0 +1,15 @@
+# Machine B : ~/.ssh/config
+# Le coffre de A est joint à travers le tunnel inverse que A maintient vers B.
+Host cerveau
+    HostName 127.0.0.1
+    Port 22722
+    User ops
+    IdentityFile ~/.ssh/id_ed25519_cerveau
+    ServerAliveInterval 15
+    ServerAliveCountMax 3
+
+# Machine A : ~/.ssh/config
+# Host machine-b
+#     HostName machine-b.lab.example
+#     User ops
+#     IdentityFile ~/.ssh/id_ed25519_tunnel

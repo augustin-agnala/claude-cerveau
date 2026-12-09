@@ -1,0 +1,43 @@
+digraph architecture {
+  graph [rankdir=TB, bgcolor="white", fontname="Inter", fontsize=13, nodesep=0.5, ranksep=0.55,
+         splines=spline, pad=0.3, newrank=true, compound=true,
+         label="Cerveau : un seul coffre, deux machines, aucune copie à réconcilier",
+         labelloc=t, fontcolor="#334155"];
+  node  [shape=box, style="rounded,filled", fontname="Inter", fontsize=12, color="#334155",
+         fillcolor="#DCFCE7", penwidth=1.1, margin="0.16,0.08", width=2.2];
+  edge  [color="#475569", penwidth=1.2, arrowsize=0.7, fontname="Inter", fontsize=10, fontcolor="#475569"];
+
+  subgraph cluster_a {
+    label="Machine A (poste de travail) : porte le coffre"; labelloc=t; color="#94A3B8"; style="rounded"; fontsize=12; fontcolor="#334155"; margin=16;
+    obsidian [label="Obsidian\n(lecture, graphe)", fillcolor="#F1F5F9"];
+    claude_a [label="Claude Code + hooks"];
+    subgraph cluster_coffre {
+      label="Coffre ~/Cerveau"; color="#94A3B8"; style="rounded,dashed"; fontsize=11; fontcolor="#334155";
+      memoire  [label="Memoire/\nnotes + MEMORY.md", fillcolor="#FEF3C7"];
+      journal  [label="Journal/\nune page par jour", fillcolor="#FEF3C7"];
+      archives [label="Archives/ + .brut/\nconversations complètes", fillcolor="#FEF3C7"];
+    }
+    tunnel  [label="cerveau-tunnel\n(ssh -R, relance auto)", fillcolor="#E0F2FE"];
+    synchro [label="cerveau-synchro\n(timer 30 min)"];
+  }
+
+  subgraph cluster_b {
+    label="Machine B (serveur du lab) : aucune copie locale"; labelloc=b; color="#94A3B8"; style="rounded"; fontsize=12; fontcolor="#334155"; margin=16;
+    montage     [label="cerveau-montage\n(sshfs sur ~/Cerveau)", fillcolor="#E0F2FE"];
+    transcripts [label="~/.claude/projects\n(transcriptions .jsonl)", fillcolor="#FEF3C7"];
+    claude_b    [label="Claude Code + hooks"];
+  }
+
+  obsidian -> journal [lhead=cluster_coffre, style=dashed];
+  claude_a -> memoire [lhead=cluster_coffre, label=" lit, écrit"];
+  memoire -> tunnel [ltail=cluster_coffre, dir=both, style=dashed, label=" sftp"];
+  archives -> synchro [dir=back, label=" archive"];
+  tunnel -> montage [dir=both, label=" tunnel SSH inverse\n (A ouvre, B l'utilise)"];
+  synchro -> transcripts [dir=back, style=dashed, label=" rsync de B vers A"];
+  montage -> claude_b [dir=back, label=" lit, écrit"];
+  transcripts -> claude_b [dir=back, label=" écrit"];
+
+  { rank=same; obsidian; claude_a; }
+  { rank=same; tunnel; synchro; }
+  { rank=same; montage; transcripts; }
+}

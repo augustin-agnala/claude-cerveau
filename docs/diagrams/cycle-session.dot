@@ -1,0 +1,37 @@
+digraph cycle {
+  graph [rankdir=TB, bgcolor="white", fontname="Inter", fontsize=13, nodesep=0.4, ranksep=0.5,
+         splines=spline, pad=0.3, newrank=true,
+         label="Cycle d'une session : lire avant d'agir, écrire au fil de l'eau, tout archiver\n(l'index régénéré est relu par la session suivante)",
+         labelloc=t, fontcolor="#334155"];
+  node  [shape=box, style="rounded,filled", fontname="Inter", fontsize=12, color="#334155",
+         fillcolor="#DCFCE7", penwidth=1.1, margin="0.16,0.08", width=2.0];
+  edge  [color="#475569", penwidth=1.2, arrowsize=0.7, fontname="Inter", fontsize=10, fontcolor="#475569"];
+
+  subgraph cluster_debut {
+    label="Démarrage"; color="#94A3B8"; style="rounded,dashed"; fontsize=11; fontcolor="#334155";
+    start [label="Hook SessionStart\ndemarrage.sh", fillcolor="#E0F2FE"];
+    ctx   [label="Contexte injecté :\nMEMORY.md, journal du jour,\nsessions récentes", fillcolor="#F1F5F9"];
+  }
+  subgraph cluster_travail {
+    label="Pendant le travail (consignes du CLAUDE.md)"; color="#94A3B8"; style="rounded,dashed"; fontsize=11; fontcolor="#334155";
+    lire   [label="Lire les notes du sujet,\nchercher dans les archives"];
+    ecrire [label="Écrire tout de suite\nun fait durable dans sa note"];
+    jour   [label="Entrée au journal\n(fait, décidé, reste à faire)"];
+  }
+  subgraph cluster_fin {
+    label="Archivage"; color="#94A3B8"; style="rounded,dashed"; fontsize=11; fontcolor="#334155";
+    hook  [label="Hooks Stop, PreCompact,\nSessionEnd : archiver.py --hook", fillcolor="#E0F2FE"];
+    arch  [label="Archives/<machine>/<mois>/\nconversation en Markdown", fillcolor="#FEF3C7"];
+    timer [label="Timer 30 min : rapatrier,\nréindexer, copie brute", fillcolor="#E0F2FE"];
+    index [label="MEMORY.md et hubs\nrégénérés (indexer.py)", fillcolor="#FEF3C7"];
+  }
+
+  start -> ctx -> lire -> ecrire -> jour -> hook -> arch;
+  timer -> index;
+  timer -> arch [style=dashed, label=" rattrapage"];
+
+  { rank=same; start; ctx; }
+  { rank=same; lire; ecrire; jour; }
+  { rank=same; hook; timer; }
+  { rank=same; arch; index; }
+}

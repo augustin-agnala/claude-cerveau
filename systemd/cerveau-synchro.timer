@@ -1,0 +1,11 @@
+# Machine A. Toutes les 30 minutes.
+[Unit]
+Description=Cerveau : rattrapage toutes les 30 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=30min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

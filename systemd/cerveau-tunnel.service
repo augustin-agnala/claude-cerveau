@@ -1,0 +1,18 @@
+# Machine A (celle qui porte le coffre). Unité utilisateur : ~/.config/systemd/user/
+# Ouvre un tunnel SSH inverse permanent vers la machine B : sur B, 127.0.0.1:22722 mène au sshd de A.
+# Ainsi B atteint A quel que soit le réseau où se trouve A (maison, VPN, partage de connexion),
+# sans ouvrir de port sur A. "machine-b" est un hôte de ~/.ssh/config.
+[Unit]
+Description=Cerveau : tunnel SSH inverse vers la machine B
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/ssh -N -o BatchMode=yes -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=15 -o ServerAliveCountMax=3 \
+  -R 127.0.0.1:22722:127.0.0.1:22 machine-b
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

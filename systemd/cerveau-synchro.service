@@ -1,0 +1,11 @@
+# Machine A. Rattrapage : rapatrie les transcriptions de B et archive ce qui a changé.
+[Unit]
+Description=Cerveau : rattrapage des archives
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment=CERVEAU_DISTANT=machine-b
+ExecStart=%h/Cerveau/.outils/synchro.sh
+Nice=10
+IOSchedulingClass=idle
